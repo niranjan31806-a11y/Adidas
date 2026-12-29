@@ -6,10 +6,12 @@ import AdidasLogo from './AdidasLogo';
 import { pageTransition } from './MotionPrimitives';
 
 export default function CustomerLoginPage() {
-  const { login, register, requestPasswordReset, navigateTo, currentUser } = useStore();
+  const { login, register, resendVerificationEmail, requestPasswordReset, navigateTo, currentUser } = useStore();
 
   const [mode, setMode] = useState('login'); // 'login' | 'register' | 'forgot'
   const [resetSent, setResetSent] = useState(false);
+  const [verifyPendingEmail, setVerifyPendingEmail] = useState('');
+  const [resending, setResending] = useState(false);
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
@@ -37,7 +39,13 @@ export default function CustomerLoginPage() {
     if (mode === 'register') {
       const res = await register(name, email, password, { phone });
       setSubmitting(false);
-      if (!res.ok) setError(res.error);
+      if (!res.ok) {
+        setError(res.error);
+        return;
+      }
+      if (res.needsConfirmation) {
+        setVerifyPendingEmail(res.email || email.trim().toLowerCase());
+      }
       return;
     }
     const res = await login(email, password, 'user');
@@ -273,6 +281,43 @@ export default function CustomerLoginPage() {
             {resetSent && mode === 'forgot' && (
               <div className="border border-[#166534] bg-[#ECFDF5] px-4 py-3 text-xs font-semibold text-[#166534]">
                 Password reset link sent to <strong>{email}</strong>. Please check your inbox.
+              </div>
+            )}
+
+            {verifyPendingEmail && mode === 'register' && (
+              <div className="border border-[#166534] bg-[#ECFDF5] p-4 text-xs text-[#166534] space-y-2.5">
+                <p className="font-bold uppercase tracking-[0.08em]">
+                  Verify Your Email Address
+                </p>
+                <p className="leading-relaxed">
+                  We sent a verification link to <strong>{verifyPendingEmail}</strong>. Please open your inbox (and check Spam/Junk) and click the link to activate your account.
+                </p>
+                <div className="flex flex-wrap gap-2 pt-1">
+                  <button
+                    type="button"
+                    disabled={resending}
+                    onClick={async () => {
+                      setResending(true);
+                      setError('');
+                      const r = await resendVerificationEmail(verifyPendingEmail);
+                      setResending(false);
+                      if (!r.ok) setError(r.error);
+                    }}
+                    className="border border-[#166534] bg-white px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.1em] text-[#166534] hover:bg-[#166534] hover:text-white"
+                  >
+                    {resending ? 'Sending...' : 'Resend Verification Email'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setVerifyPendingEmail('');
+                      setMode('login');
+                    }}
+                    className="border border-black bg-black px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.1em] text-white"
+                  >
+                    Go to Sign In
+                  </button>
+                </div>
               </div>
             )}
 

@@ -50,6 +50,13 @@ grant usage on schema public to anon, authenticated;
 grant select, insert, update, delete on public.products to anon, authenticated;
 grant select, insert, update, delete on public.categories to anon, authenticated;
 grant select, insert, update on public.profiles to authenticated;
+grant select, insert, update, delete on public.reviews to anon, authenticated;
+grant select, insert, update on public.orders to anon, authenticated;
+grant select, insert on public.order_items to anon, authenticated;
+grant select, insert on public.wallet_transactions to authenticated;
+grant select, insert on public.points_transactions to authenticated;
+grant select, insert, delete on public.activity_logs to anon, authenticated;
+grant select, insert on public.support_tickets to anon, authenticated;
 
 drop policy if exists "Storefront insert products" on public.products;
 create policy "Storefront insert products"

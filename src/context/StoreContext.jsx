@@ -232,15 +232,20 @@ export function StoreProvider({ children }) {
   useEffect(() => { writeStorage(STORAGE_KEYS.tickets, supportTickets); }, [supportTickets]);
   useEffect(() => { writeStorage(STORAGE_KEYS.categories, categories); }, [categories]);
 
-  // Initial sync from Supabase for live categories & products
+  // Initial sync from Supabase for live categories, products & reviews
   useEffect(() => {
     if (!isSupabaseConfigured || !supabase) return;
     let cancelled = false;
     (async () => {
       try {
-        const [{ data: catRows, error: catErr }, { data: prodRows, error: prodErr }] = await Promise.all([
+        const [
+          { data: catRows, error: catErr },
+          { data: prodRows, error: prodErr },
+          { data: revRows, error: revErr },
+        ] = await Promise.all([
           supabase.from('categories').select('*').order('created_at', { ascending: true }),
           supabase.from('products').select('*').order('created_at', { ascending: false }),
+          supabase.from('reviews').select('*').order('created_at', { ascending: false }),
         ]);
         if (cancelled) return;
         const resolvedCats = !catErr && Array.isArray(catRows) && catRows.length > 0
@@ -252,8 +257,25 @@ export function StoreProvider({ children }) {
         if (!prodErr && Array.isArray(prodRows) && prodRows.length > 0) {
           setProducts(prodRows.map((row) => mapProductFromDb(row, resolvedCats || categories)));
         }
+        if (!revErr && Array.isArray(revRows) && revRows.length > 0) {
+          setReviews(
+            revRows.map((r) => ({
+              id: r.id,
+              productId: r.product_id,
+              author: r.author,
+              rating: Number(r.rating),
+              title: r.title,
+              comment: r.comment,
+              sizePurchased: r.size_purchased || 'Standard',
+              date: r.review_date || (r.created_at || '').slice(0, 10),
+              verified: Boolean(r.verified),
+              helpful: Number(r.helpful || 0),
+              status: r.status || 'approved',
+            }))
+          );
+        }
       } catch (err) {
-        console.warn('Supabase initial catalog sync skipped:', err?.message || err);
+        console.warn('Supabase initial sync skipped:', err?.message || err);
       }
     })();
     return () => { cancelled = true; };
@@ -659,6 +681,46 @@ export function StoreProvider({ children }) {
     }
 
     setOrders((prev) => [newOrder, ...prev]);
+    if (isSupabaseConfigured && supabase) {
+      supabase
+        .from('orders')
+        .insert({
+          id: newOrder.id,
+          user_id: sessionId || null,
+          customer_email: newOrder.customerEmail,
+          customer_name: newOrder.customerName,
+          status: newOrder.status,
+          subtotal: newOrder.subtotal,
+          discount: newOrder.discount,
+          points_used: newOrder.pointsUsed,
+          points_earned: newOrder.pointsEarned,
+          shipping_fee: newOrder.shippingFee,
+          delivery_method: newOrder.deliveryMethod,
+          payment_method: newOrder.paymentMethod,
+          total: newOrder.total,
+          shipping_address: newOrder.shippingAddress,
+          order_date: newOrder.date,
+        })
+        .then(async ({ error }) => {
+          if (error) {
+            console.warn('Supabase order insert skipped:', error.message);
+            return;
+          }
+          if (newOrder.items.length > 0) {
+            await supabase.from('order_items').insert(
+              newOrder.items.map((it) => ({
+                order_id: newOrder.id,
+                product_id: it.productId,
+                name: it.name,
+                size: it.size,
+                color: it.color || 'Standard',
+                qty: it.qty,
+                price: it.price,
+              }))
+            );
+          }
+        });
+    }
     setProducts((prev) =>
       prev.map((prod) => {
         const boughtQty = cart
@@ -682,7 +744,7 @@ export function StoreProvider({ children }) {
     return { ok: true, order: newOrder };
   }, [cart, currentUser, sessionId, clearCart, notify, logActivity]);
 
-  // Reviews
+  // Reviews (synced to Supabase when configured)
   const addReview = useCallback((payload) => {
     const newReview = {
       id: `rev-${Date.now()}`,
@@ -695,23 +757,58 @@ export function StoreProvider({ children }) {
       date: new Date().toISOString().slice(0, 10),
       verified: Boolean(currentUser),
       helpful: 0,
-      status: 'approved',
+      status: settings?.autoApproveReviews === false ? 'hidden' : 'approved',
     };
     setReviews((prev) => [newReview, ...prev]);
+    if (isSupabaseConfigured && supabase) {
+      supabase
+        .from('reviews')
+        .insert({
+          id: newReview.id,
+          product_id: newReview.productId,
+          user_id: currentUser?.id || null,
+          author: newReview.author,
+          rating: newReview.rating,
+          title: newReview.title,
+          comment: newReview.comment,
+          size_purchased: newReview.sizePurchased,
+          review_date: newReview.date,
+          verified: newReview.verified,
+          helpful: 0,
+          status: newReview.status,
+        })
+        .then(({ error }) => {
+          if (error) console.warn('Supabase review insert skipped:', error.message);
+        });
+    }
     logActivity('review', `Published ${newReview.rating}-star review: "${newReview.title}"`, newReview.author);
-    notify('Review published — thank you for sharing feedback', 'success');
+    notify(
+      newReview.status === 'hidden'
+        ? 'Review submitted — awaiting administrator approval'
+        : 'Review published — thank you for sharing feedback',
+      'success'
+    );
     return newReview;
-  }, [currentUser, notify, logActivity]);
+  }, [currentUser, settings?.autoApproveReviews, notify, logActivity]);
 
   const toggleHelpful = useCallback((reviewId) => {
     setHelpfulVotes((prevVotes) => {
       const alreadyVoted = prevVotes.includes(reviewId);
       setReviews((prevReviews) =>
-        prevReviews.map((rev) =>
-          rev.id === reviewId
-            ? { ...rev, helpful: Math.max(0, rev.helpful + (alreadyVoted ? -1 : 1)) }
-            : rev
-        )
+        prevReviews.map((rev) => {
+          if (rev.id !== reviewId) return rev;
+          const nextHelpful = Math.max(0, rev.helpful + (alreadyVoted ? -1 : 1));
+          if (isSupabaseConfigured && supabase) {
+            supabase
+              .from('reviews')
+              .update({ helpful: nextHelpful })
+              .eq('id', reviewId)
+              .then(({ error }) => {
+                if (error) console.warn('Supabase helpful vote sync skipped:', error.message);
+              });
+          }
+          return { ...rev, helpful: nextHelpful };
+        })
       );
       return alreadyVoted
         ? prevVotes.filter((id) => id !== reviewId)
@@ -721,19 +818,38 @@ export function StoreProvider({ children }) {
 
   const deleteReview = useCallback((reviewId) => {
     setReviews((prev) => prev.filter((r) => r.id !== reviewId));
+    if (isSupabaseConfigured && supabase) {
+      supabase
+        .from('reviews')
+        .delete()
+        .eq('id', reviewId)
+        .then(({ error }) => {
+          if (error) console.warn('Supabase review delete skipped:', error.message);
+        });
+    }
     logActivity('review', `Removed review ${reviewId}`, currentUser?.name || 'Admin');
     notify('Review removed', 'neutral');
   }, [notify, logActivity, currentUser]);
 
   const toggleReviewStatus = useCallback((reviewId) => {
+    let nextStatus = 'approved';
     setReviews((prev) =>
-      prev.map((r) =>
-        r.id === reviewId
-          ? { ...r, status: r.status === 'approved' ? 'hidden' : 'approved' }
-          : r
-      )
+      prev.map((r) => {
+        if (r.id !== reviewId) return r;
+        nextStatus = r.status === 'approved' ? 'hidden' : 'approved';
+        return { ...r, status: nextStatus };
+      })
     );
-    logActivity('review', `Toggled review visibility (${reviewId})`, currentUser?.name || 'Admin');
+    if (isSupabaseConfigured && supabase) {
+      supabase
+        .from('reviews')
+        .update({ status: nextStatus })
+        .eq('id', reviewId)
+        .then(({ error }) => {
+          if (error) console.warn('Supabase review status sync skipped:', error.message);
+        });
+    }
+    logActivity('review', `Toggled review visibility (${reviewId} → ${nextStatus})`, currentUser?.name || 'Admin');
     notify('Review visibility updated', 'success');
   }, [notify, logActivity, currentUser]);
 
@@ -770,21 +886,40 @@ export function StoreProvider({ children }) {
     };
   }, []);
 
-  // Restore active Supabase Auth session on page refresh
+  // Restore active Supabase Auth session & listen for verification / recovery links
   useEffect(() => {
     if (!isSupabaseConfigured || !supabase) return;
     let mounted = true;
-    supabase.auth.getSession().then(async ({ data }) => {
-      if (!mounted || !data?.session?.user) return;
-      const profile = await fetchProfile(data.session.user.id);
+    const syncUser = async (user) => {
+      if (!user) return;
+      const profile = await fetchProfile(user.id);
       if (!mounted || !profile) return;
       setUsers((prev) => [profile, ...prev.filter((u) => u.id !== profile.id)]);
       setSessionId(profile.id);
+    };
+
+    supabase.auth.getSession().then(({ data }) => {
+      if (data?.session?.user) syncUser(data.session.user);
     });
+
+    const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
+      if (!mounted) return;
+      if ((event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED' || event === 'USER_UPDATED') && session?.user) {
+        syncUser(session.user);
+      } else if (event === 'PASSWORD_RECOVERY') {
+        notify('Email verified — please enter your new password in Settings → Privacy & Security.', 'success');
+        if (session?.user) syncUser(session.user);
+        setActiveView('account');
+      } else if (event === 'SIGNED_OUT') {
+        setSessionId(null);
+      }
+    });
+
     return () => {
       mounted = false;
+      listener?.subscription?.unsubscribe();
     };
-  }, [fetchProfile]);
+  }, [fetchProfile, notify]);
 
   const login = useCallback(async (email, password, expectedRole) => {
     const cleanEmail = (email || '').trim().toLowerCase();
@@ -870,19 +1005,30 @@ export function StoreProvider({ children }) {
     }
 
     if (isSupabaseConfigured && supabase) {
+      const emailRedirectTo =
+        typeof window !== 'undefined' ? window.location.origin : undefined;
       const { data, error } = await supabase.auth.signUp({
         email: cleanEmail,
         password,
         options: {
+          emailRedirectTo,
           data: { name: cleanName, phone: extraProfile.phone || '' },
         },
       });
       if (error) {
         return { ok: false, error: error.message };
       }
+      // Supabase returns an empty identities array when email is already registered
+      if (data?.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+        return {
+          ok: false,
+          error: 'An account with this email already exists. Please sign in or use Forgot password.',
+        };
+      }
       if (!data.session) {
-        notify('Account created! Check your email to confirm, then sign in.', 'success');
-        return { ok: true, needsConfirmation: true };
+        logActivity('user', `Verification email requested for ${cleanEmail}`, cleanName);
+        notify(`Verification email sent to ${cleanEmail}. Check your inbox & spam folder.`, 'success');
+        return { ok: true, needsConfirmation: true, email: cleanEmail };
       }
       const profile = await fetchProfile(data.user.id);
       if (profile) {
@@ -980,6 +1126,26 @@ export function StoreProvider({ children }) {
     notify('Password updated successfully', 'success');
     return { ok: true };
   }, [sessionId, users, currentUser, logActivity, notify]);
+
+  const resendVerificationEmail = useCallback(async (email) => {
+    const cleanEmail = (email || '').trim().toLowerCase();
+    if (!cleanEmail || !cleanEmail.includes('@')) {
+      return { ok: false, error: 'Please enter a valid email address.' };
+    }
+    if (!isSupabaseConfigured || !supabase) {
+      return { ok: false, error: 'Supabase is not configured.' };
+    }
+    const emailRedirectTo =
+      typeof window !== 'undefined' ? window.location.origin : undefined;
+    const { error } = await supabase.auth.resend({
+      type: 'signup',
+      email: cleanEmail,
+      options: { emailRedirectTo },
+    });
+    if (error) return { ok: false, error: error.message };
+    notify(`Verification email resent to ${cleanEmail}`, 'success');
+    return { ok: true };
+  }, [notify]);
 
   const requestPasswordReset = useCallback(async (email) => {
     const cleanEmail = (email || '').trim().toLowerCase();
@@ -1388,6 +1554,7 @@ export function StoreProvider({ children }) {
     register,
     logout,
     changePassword,
+    resendVerificationEmail,
     requestPasswordReset,
     submitSupportTicket,
     deleteMyAccount,
