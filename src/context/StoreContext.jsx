@@ -88,7 +88,7 @@ const INITIAL_ACTIVITY = [
     id: 'act-seed-5',
     type: 'user',
     actor: 'Alex Rivera',
-    message: 'Topped up adidas Wallet with ₹7,498 via UPI',
+    message: 'Topped up ATHLEX Wallet with ₹7,498 via UPI',
     timestamp: '2026-12-04 16:30',
   },
 ];
@@ -499,7 +499,7 @@ export function StoreProvider({ children }) {
   // Wallet top-up
   const topUpWallet = useCallback((amount, sourceLabel = 'UPI / Bank Transfer') => {
     const val = Math.floor(Number(amount));
-    if (!sessionId) return { ok: false, error: 'Sign in to add funds to your adidas Wallet.' };
+    if (!sessionId) return { ok: false, error: 'Sign in to add funds to your ATHLEX Wallet.' };
     if (!val || val <= 0) return { ok: false, error: 'Enter a valid amount greater than ₹0.' };
     const entry = {
       id: `wl-${Date.now()}`,
@@ -519,8 +519,8 @@ export function StoreProvider({ children }) {
           : u
       )
     );
-    logActivity('user', `Topped up adidas Wallet by ${formatCurrency(val)} via ${sourceLabel}`, currentUser?.name || 'Customer');
-    notify(`Added ${formatCurrency(val)} to adidas Wallet`, 'success');
+    logActivity('user', `Topped up ATHLEX Wallet by ${formatCurrency(val)} via ${sourceLabel}`, currentUser?.name || 'Customer');
+    notify(`Added ${formatCurrency(val)} to ATHLEX Wallet`, 'success');
     return { ok: true };
   }, [sessionId, notify, logActivity, currentUser]);
 
@@ -582,7 +582,7 @@ export function StoreProvider({ children }) {
 
     if (paymentMethod === 'adidas Wallet') {
       if (!currentUser) {
-        return { ok: false, error: 'Please sign in to pay with your adidas Wallet.' };
+        return { ok: false, error: 'Please sign in to pay with your ATHLEX Wallet.' };
       }
       if ((currentUser.walletBalance || 0) < total) {
         return {
@@ -885,7 +885,7 @@ export function StoreProvider({ children }) {
       name: data.name || data.email,
       email: data.email,
       role: data.role || 'user',
-      tier: data.tier || (data.role === 'admin' ? 'Global Operations' : 'adiClub Member'),
+      tier: data.tier || (data.role === 'admin' ? 'Global Operations' : 'ATHLEX Club Member'),
       memberSince: data.member_since || '2026',
       phone: data.phone || '',
       dob: data.dob || '',
@@ -1054,7 +1054,7 @@ export function StoreProvider({ children }) {
         setSessionId(profile.id);
       }
       logActivity('user', `New customer signed up (${cleanEmail})`, cleanName);
-      notify(`Welcome, ${cleanName}! ₹5,000 added to your adidas Wallet.`, 'success');
+      notify(`Welcome, ${cleanName}! ₹5,000 added to your ATHLEX Wallet.`, 'success');
       setActiveView('account');
       if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
       return { ok: true, user: profile };
@@ -1072,7 +1072,7 @@ export function StoreProvider({ children }) {
       password,
       role: 'user',
       memberSince: new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' }),
-      tier: 'adiClub Member',
+      tier: 'ATHLEX Club Member',
       phone: extraProfile.phone || '',
       dob: extraProfile.dob || '',
       gender: extraProfile.gender || 'Prefer not to say',
@@ -1090,7 +1090,7 @@ export function StoreProvider({ children }) {
         {
           id: `wl-welcome-${Date.now()}`,
           date: today,
-          description: 'Welcome adidas Wallet starter balance',
+          description: 'Welcome ATHLEX Wallet starter balance',
           amount: 5000,
           type: 'credit',
         },
@@ -1099,7 +1099,7 @@ export function StoreProvider({ children }) {
     setUsers((prev) => [...prev, newUser]);
     setSessionId(newUser.id);
     logActivity('user', `New customer registered (${newUser.email}) — ₹5,000 starter wallet issued`, newUser.name);
-    notify(`Welcome, ${newUser.name}! ₹5,000 added to your adidas Wallet.`, 'success');
+    notify(`Welcome, ${newUser.name}! ₹5,000 added to your ATHLEX Wallet.`, 'success');
     setActiveView('account');
     if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
     return { ok: true, user: sanitizeUser(newUser) };
@@ -1362,8 +1362,8 @@ export function StoreProvider({ children }) {
         patch.originalPrice === '' || patch.originalPrice === null
           ? null
           : patch.originalPrice !== undefined
-          ? Number(patch.originalPrice)
-          : existing.originalPrice,
+            ? Number(patch.originalPrice)
+            : existing.originalPrice,
       stock: patch.stock !== undefined ? Math.max(0, Math.floor(Number(patch.stock))) : existing.stock,
       category: nextCat,
       categoryLabel: getCategoryLabel(nextCat),

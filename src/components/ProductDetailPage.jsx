@@ -379,7 +379,7 @@ export default function ProductDetailPage() {
             </div>
             <div className="flex items-center gap-2.5">
               <ShieldCheck className="h-4 w-4 shrink-0 text-black" />
-              <span>Pay seamlessly with adidas Wallet, Card, UPI, or COD</span>
+              <span>Pay seamlessly with ATHLEX Wallet, Card, UPI, or COD</span>
             </div>
           </div>
         </div>

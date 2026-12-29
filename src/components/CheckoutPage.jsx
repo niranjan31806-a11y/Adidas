@@ -172,12 +172,12 @@ export default function CheckoutPage() {
     }
     if (paymentMethod === 'adidas Wallet') {
       if (!currentUser) {
-        setFormError('Please sign in to your customer account to pay using adidas Wallet.');
+        setFormError('Please sign in to your customer account to pay using ATHLEX Wallet.');
         return;
       }
       if (walletBalance < grandTotal) {
         setFormError(
-          `Insufficient adidas Wallet balance (${formatCurrency(walletBalance)}). Add ${formatCurrency(walletShortfall)} or switch payment method.`
+          `Insufficient ATHLEX Wallet balance (${formatCurrency(walletBalance)}). Add ${formatCurrency(walletShortfall)} or switch payment method.`
         );
         return;
       }
@@ -240,7 +240,7 @@ export default function CheckoutPage() {
       {!currentUser && (
         <div className="mb-8 flex flex-col justify-between gap-3 border border-black bg-[#F5F5F5] p-4 sm:flex-row sm:items-center">
           <div className="text-xs text-[#1A1A1A]">
-            <strong className="uppercase tracking-[0.08em]">Sign in for Loyalty Points &amp; adidas Wallet</strong>
+            <strong className="uppercase tracking-[0.08em]">Sign in for Loyalty Points &amp; ATHLEX Wallet</strong>
             <p className="mt-0.5 text-[#525252]">
               Earn +50 points on orders above ₹1,000, redeem existing points, and pay faster with your wallet.
             </p>
@@ -480,7 +480,7 @@ export default function CheckoutPage() {
 
             <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
               {[
-                { id: 'adidas Wallet', label: 'adidas Wallet', icon: Wallet, sub: currentUser ? formatCurrency(walletBalance) : 'Sign in required' },
+                { id: 'adidas Wallet', label: 'ATHLEX Wallet', icon: Wallet, sub: currentUser ? formatCurrency(walletBalance) : 'Sign in required' },
                 { id: 'Credit / Debit Card', label: 'Credit / Debit Card', icon: CreditCard, sub: 'Visa, Mastercard, RuPay' },
                 { id: 'UPI', label: 'UPI Instant Pay', icon: Smartphone, sub: 'GPay, PhonePe, Paytm' },
                 { id: 'Cash on Delivery', label: 'Cash on Delivery', icon: Banknote, sub: 'Pay upon arrival' },
@@ -537,7 +537,7 @@ export default function CheckoutPage() {
                     </div>
                   ) : (
                     <div className="flex items-center justify-between gap-3">
-                      <p className="text-xs text-[#525252]">Sign in to pay with adidas Wallet.</p>
+                      <p className="text-xs text-[#525252]">Sign in to pay with ATHLEX Wallet.</p>
                       <button
                         type="button"
                         onClick={() => navigateTo('login-user')}

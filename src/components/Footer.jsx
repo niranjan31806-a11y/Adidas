@@ -7,14 +7,14 @@ export default function Footer() {
   const { navigateTo } = useStore();
 
   return (
-    <footer className="mt-20 border-t border-black bg-black text-white">
+    <footer className="mt-20 border-t border-[#1E2022] bg-[#18191B] text-white">
       <div className="mx-auto max-w-[1440px] px-4 py-14 sm:px-6 lg:px-10">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-4">
           {/* Brand column */}
           <div>
             <div className="flex items-center gap-2.5">
               <AdidasLogo inverted className="h-6 w-auto" />
-              <span className="text-sm font-extrabold uppercase tracking-[0.2em]">adidas</span>
+              <span className="text-sm font-extrabold uppercase tracking-[0.22em]">ATHLEX</span>
             </div>
             <p className="mt-4 max-w-xs text-xs leading-relaxed text-[#A3A3A3]">
               Disciplined athletic footwear, everyday cotton essentials for men and women, and technical weather outerwear built for lasting performance.
@@ -91,7 +91,7 @@ export default function Footer() {
         </div>
 
         <div className="mt-12 flex flex-col items-start justify-between gap-4 border-t border-[#262626] pt-6 text-[11px] text-[#737373] sm:flex-row sm:items-center">
-          <p>&copy; {new Date().getFullYear()} adidas Storefront Concept. Built with React.</p>
+          <p>&copy; {new Date().getFullYear()} ATHLEX. All rights reserved.</p>
           <div className="flex flex-wrap gap-6 uppercase tracking-[0.1em]">
             <span>Privacy Policy</span>
             <span>Terms of Use</span>

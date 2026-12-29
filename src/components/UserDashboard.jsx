@@ -172,7 +172,7 @@ export default function UserDashboard() {
       <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {[
           {
-            label: 'adidas Wallet',
+            label: 'ATHLEX Wallet',
             value: formatCurrency(walletBalance),
             sub: 'Ready for instant checkout',
             icon: Wallet,
@@ -267,7 +267,7 @@ export default function UserDashboard() {
               {[
                 { id: 'profile', label: 'Profile Details', icon: User },
                 { id: 'points', label: 'Loyalty Points', count: pointsBalance, icon: Award },
-                { id: 'wallet', label: 'adidas Wallet', icon: Wallet },
+                { id: 'wallet', label: 'ATHLEX Wallet', icon: Wallet },
                 { id: 'orders', label: 'Orders', count: userOrders.length, icon: Package },
                 { id: 'wishlist', label: 'Saved Wishlist', count: savedProducts.length, icon: Heart },
                 { id: 'reviews', label: 'My Reviews', count: myReviews.length, icon: MessageSquare },
@@ -552,7 +552,7 @@ export default function UserDashboard() {
                   <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
                     <div>
                       <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#A3A3A3]">
-                        adiClub Loyalty Rewards
+                        ATHLEX Club Loyalty Rewards
                       </p>
                       <p className="mt-2 text-4xl font-extrabold tracking-tight">
                         {pointsBalance} <span className="text-lg font-semibold text-[#A3A3A3]">points</span>
@@ -632,7 +632,7 @@ export default function UserDashboard() {
                     <div>
                       <div className="flex items-center justify-between">
                         <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#A3A3A3]">
-                          adidas Wallet
+                          ATHLEX Wallet
                         </span>
                         <Wallet className="h-5 w-5 text-white" />
                       </div>
@@ -651,7 +651,7 @@ export default function UserDashboard() {
                     onSubmit={handleTopUp}
                     className="border border-[#E5E5E5] bg-white p-6 md:col-span-7"
                   >
-                    <p className="label-micro">Add Money to adidas Wallet</p>
+                    <p className="label-micro">Add Money to ATHLEX Wallet</p>
                     <div className="mt-3 flex flex-wrap gap-2">
                       {[500, 1000, 2500, 5000].map((amt) => (
                         <button

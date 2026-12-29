@@ -65,7 +65,7 @@ export default function AdminLoginPage() {
           <div>
             <div className="flex items-center gap-2.5">
               <AdidasLogo inverted className="h-6 w-auto" />
-              <span className="text-sm font-extrabold uppercase tracking-[0.2em]">adidas</span>
+              <span className="text-sm font-extrabold uppercase tracking-[0.22em]">ATHLEX</span>
             </div>
             <p className="mt-10 inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-[#A3A3A3]">
               <Lock className="h-3 w-3" /> Restricted Staff Access

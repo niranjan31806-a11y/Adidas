@@ -147,7 +147,7 @@ export default function OffersPage() {
           {
             icon: Wallet,
             title: '₹5,000 Starter Wallet',
-            desc: 'New customer accounts automatically receive ₹5,000 in adidas Wallet credit.',
+            desc: 'New customer accounts automatically receive ₹5,000 in ATHLEX Wallet credit.',
           },
         ].map((perk) => {
           const Icon = perk.icon;

@@ -39,7 +39,7 @@ export default function ProductCard({ product }) {
       initial="hidden"
       animate="visible"
       exit="exit"
-      className="group relative flex flex-col border border-[#E5E5E5] bg-white transition-colors duration-200 hover:border-black"
+      className="group relative flex flex-col overflow-hidden rounded-2xl border border-[#CFD1D4] bg-white transition-colors duration-200 hover:border-[#18191B]"
     >
       {/* Image area */}
       <div

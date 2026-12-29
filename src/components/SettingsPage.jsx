@@ -222,7 +222,7 @@ export default function SettingsPage() {
             </div>
             <div className="border border-[#E5E5E5] bg-[#F5F5F5] p-4">
               <p className="font-bold uppercase tracking-[0.08em] text-black">Loyalty &amp; Wallet</p>
-              <p className="mt-1">Earn +50 points on purchases above ₹1,000 (1 pt = ₹1 off). Pay instantly via adidas Wallet.</p>
+              <p className="mt-1">Earn +50 points on purchases above ₹1,000 (1 pt = ₹1 off). Pay instantly via ATHLEX Wallet.</p>
             </div>
           </div>
         </div>

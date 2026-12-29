@@ -1,17 +1,26 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Search, ShoppingBag, User, Shield, Menu, X, Heart } from 'lucide-react';
+import {
+  Search,
+  ShoppingBag,
+  User,
+  Shield,
+  Menu,
+  X,
+  Heart,
+  Settings,
+  Tag,
+} from 'lucide-react';
 import { useStore } from '../context/StoreContext';
-import { CATEGORIES } from '../data/seedData';
 import AdidasLogo from './AdidasLogo';
 import { EDITORIAL_EASE } from './MotionPrimitives';
 
 export default function Navbar() {
   const {
     activeView,
-    activeCategory,
     cartCount,
     wishlist,
+    appliedPromo,
     currentUser,
     navigateTo,
     setIsCartOpen,
@@ -36,20 +45,29 @@ export default function Navbar() {
     return () => clearTimeout(t);
   }, [cartCount]);
 
-  const handleCategoryClick = (catId) => {
-    navigateTo('shop', { category: catId });
-    setMobileMenuOpen(false);
-  };
+  const navLinks = [
+    { id: 'home', label: 'Home', action: () => navigateTo('home') },
+    { id: 'shop', label: 'Products', action: () => navigateTo('shop', { category: 'all' }) },
+    { id: 'offers', label: 'Offers', icon: Tag, badge: appliedPromo ? '1' : null, action: () => navigateTo('offers') },
+    { id: 'wishlist', label: 'Wishlist', icon: Heart, badge: wishlist.length > 0 ? String(wishlist.length) : null, action: () => navigateTo('wishlist') },
+    { id: 'checkout', label: 'Checkout', action: () => navigateTo('checkout') },
+    { id: 'settings', label: 'Settings', icon: Settings, action: () => navigateTo('settings') },
+  ];
 
   return (
     <header
-      className={`sticky top-0 z-50 w-full bg-white transition-colors duration-200 ${scrolled ? 'border-b border-[#D4D4D4]' : 'border-b border-[#E5E5E5]'
-        }`}
+      className={`sticky top-0 z-50 w-full transition-colors duration-200 ${
+        scrolled
+          ? 'border-b border-[#CFD1D4] bg-[#E6E7E9]'
+          : 'border-b border-[#D6D8DB] bg-[#E6E7E9]'
+      }`}
     >
       {/* Flat announcement bar */}
-      <div className="bg-black text-white">
+      <div className="bg-[#18191B] text-white">
         <div className="mx-auto flex h-8 max-w-[1440px] items-center justify-between px-4 sm:px-6 lg:px-10 text-[10px] font-semibold uppercase tracking-[0.14em]">
-          <span className="truncate">Free shipping over ₹1,500 &middot; Earn +50 loyalty points above ₹1,000</span>
+          <span className="truncate">
+            Free shipping over ₹1,500 &middot; +50 loyalty points above ₹1,000 &middot; Code ADIDAS15
+          </span>
           <div className="hidden sm:flex items-center gap-5 shrink-0">
             <button
               type="button"
@@ -58,13 +76,11 @@ export default function Navbar() {
             >
               Customer Login
             </button>
-            <span className="h-3 w-px bg-[#404040]" aria-hidden="true" />
+            <span className="h-3 w-px bg-[#3D4045]" aria-hidden="true" />
             <button
               type="button"
               onClick={() =>
-                currentUser?.role === 'admin'
-                  ? navigateTo('admin')
-                  : navigateTo('login-admin')
+                currentUser?.role === 'admin' ? navigateTo('admin') : navigateTo('login-admin')
               }
               className="flex items-center gap-1 transition-opacity hover:opacity-75"
             >
@@ -75,13 +91,13 @@ export default function Navbar() {
         </div>
       </div>
 
-      {/* Main header row */}
-      <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-10">
-        {/* Left: Brand */}
+      {/* Main header row matching reference rounded pill UI */}
+      <div className="mx-auto flex h-[72px] max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-10">
+        {/* Brand */}
         <div className="flex items-center gap-3">
           <button
             type="button"
-            className="lg:hidden -ml-1 p-1.5 text-black transition-colors hover:bg-[#F5F5F5]"
+            className="lg:hidden -ml-1 rounded-full p-2 text-[#111214] transition-colors hover:bg-white"
             onClick={() => setMobileMenuOpen((v) => !v)}
             aria-label="Toggle navigation menu"
           >
@@ -91,68 +107,91 @@ export default function Navbar() {
           <button
             type="button"
             onClick={() => navigateTo('home')}
-            className="group flex items-center gap-2.5 focus-visible:outline-black"
+            className="group flex items-center gap-2 focus-visible:outline-[#18191B]"
           >
-            <motion.span whileHover={{ scale: 1.04 }} transition={{ duration: 0.18 }}>
-              <AdidasLogo className="h-6 w-auto" />
+            <motion.span whileHover={{ scale: 1.05 }} transition={{ duration: 0.18 }}>
+              <AdidasLogo className="h-7 w-auto" />
             </motion.span>
-            <span className="text-sm font-extrabold uppercase tracking-[0.2em] text-black">
-              adidas
+            <span className="text-base font-extrabold uppercase tracking-[0.22em] text-[#111214]">
+              ATHLEX
             </span>
           </button>
         </div>
 
-        {/* Center: Category Navigation */}
-        <nav aria-label="Product categories" className="hidden lg:flex items-center gap-7 h-full">
-          {CATEGORIES.map((cat) => {
-            const isActive = activeView === 'shop' && activeCategory === cat.id;
+        {/* Center dark charcoal floating pill bar with crisp white active pill */}
+        <nav
+          aria-label="Main navigation"
+          className="hidden lg:flex items-center gap-1 rounded-full bg-[#2B2D30] p-1 border border-[#1E2022]"
+        >
+          {navLinks.map((link) => {
+            const isActive = activeView === link.id;
             return (
               <button
-                key={cat.id}
+                key={link.id}
                 type="button"
-                onClick={() => handleCategoryClick(cat.id)}
-                className={`relative flex h-full items-center text-[11px] font-bold uppercase tracking-[0.12em] transition-colors ${isActive ? 'text-black' : 'text-[#525252] hover:text-black'
-                  }`}
+                onClick={link.action}
+                className={`relative flex items-center gap-1.5 rounded-full px-4 py-2 text-[11px] font-bold tracking-[0.06em] transition-colors ${
+                  isActive ? 'text-[#111214]' : 'text-[#E4E5E7] hover:text-white'
+                }`}
               >
-                {cat.label}
                 {isActive && (
                   <motion.span
-                    layoutId="nav-active-underline"
-                    transition={{ duration: 0.25, ease: EDITORIAL_EASE }}
-                    className="absolute bottom-0 left-0 right-0 h-[2px] bg-black"
+                    layoutId="nav-active-pill"
+                    transition={{ duration: 0.24, ease: EDITORIAL_EASE }}
+                    className="absolute inset-0 rounded-full bg-white"
                   />
+                )}
+                <span className="relative z-10">{link.label}</span>
+                {link.badge && (
+                  <span
+                    className={`relative z-10 rounded-full px-1.5 py-0.5 text-[9px] font-extrabold leading-none ${
+                      isActive ? 'bg-[#18191B] text-white' : 'bg-white text-[#18191B]'
+                    }`}
+                  >
+                    {link.badge}
+                  </span>
                 )}
               </button>
             );
           })}
         </nav>
 
-        {/* Right: Actions */}
-        <div className="flex items-center gap-1 sm:gap-2">
+        {/* Right pill controls */}
+        <div className="flex items-center gap-1.5 sm:gap-2">
           <button
             type="button"
             onClick={() => setIsSearchOpen(!isSearchOpen)}
             aria-label="Search products"
-            className={`flex h-10 w-10 items-center justify-center transition-colors ${isSearchOpen ? 'bg-black text-white' : 'text-black hover:bg-[#F5F5F5]'
-              }`}
+            className={`flex h-10 w-10 items-center justify-center rounded-full border transition-colors ${
+              isSearchOpen
+                ? 'border-[#18191B] bg-[#18191B] text-white'
+                : 'border-[#CFD1D4] bg-white text-[#111214] hover:border-[#18191B]'
+            }`}
           >
-            {isSearchOpen ? <X className="h-[18px] w-[18px]" /> : <Search className="h-[18px] w-[18px]" />}
+            {isSearchOpen ? <X className="h-[17px] w-[17px]" /> : <Search className="h-[17px] w-[17px]" />}
           </button>
 
           <button
             type="button"
-            onClick={() =>
-              currentUser
-                ? navigateTo(currentUser.role === 'admin' ? 'admin' : 'account')
-                : navigateTo('login-user')
-            }
-            aria-label="Wishlist"
-            className="relative hidden sm:flex h-10 w-10 items-center justify-center text-black transition-colors hover:bg-[#F5F5F5]"
+            onClick={() => setIsCartOpen(true)}
+            aria-label={`Shopping bag with ${cartCount} items`}
+            className="relative flex h-10 w-10 items-center justify-center rounded-full border border-[#CFD1D4] bg-white text-[#111214] transition-colors hover:border-[#18191B]"
           >
-            <Heart className="h-[18px] w-[18px]" />
-            {wishlist.length > 0 && (
-              <span className="absolute right-1.5 top-1.5 h-2 w-2 bg-black" aria-hidden="true" />
-            )}
+            <ShoppingBag className="h-[17px] w-[17px]" />
+            <AnimatePresence>
+              {cartCount > 0 && (
+                <motion.span
+                  key={cartCount}
+                  initial={{ scale: 0.6, opacity: 0 }}
+                  animate={badgePulse ? { scale: [1, 1.28, 1], opacity: 1 } : { scale: 1, opacity: 1 }}
+                  exit={{ scale: 0.5, opacity: 0 }}
+                  transition={{ duration: 0.28, ease: EDITORIAL_EASE }}
+                  className="absolute -right-0.5 -top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#18191B] px-1 text-[10px] font-bold text-white"
+                >
+                  {cartCount}
+                </motion.span>
+              )}
+            </AnimatePresence>
           </button>
 
           <button
@@ -164,73 +203,63 @@ export default function Navbar() {
                 navigateTo('login-user');
               }
             }}
-            aria-label={currentUser ? 'Account dashboard' : 'Sign in'}
-            className={`flex h-10 items-center gap-2 px-2.5 text-[11px] font-bold uppercase tracking-[0.1em] transition-colors ${activeView === 'login-user' || activeView === 'login-admin' || activeView === 'account' || activeView === 'admin'
-              ? 'bg-black text-white'
-              : 'text-black hover:bg-[#F5F5F5]'
-              }`}
+            aria-label={currentUser ? 'Account dashboard' : 'Log in'}
+            className={`flex h-10 items-center gap-2 rounded-full border px-4 text-[11px] font-bold tracking-[0.06em] transition-colors ${
+              activeView === 'login-user' ||
+              activeView === 'login-admin' ||
+              activeView === 'account' ||
+              activeView === 'admin'
+                ? 'border-[#18191B] bg-[#18191B] text-white'
+                : 'border-[#CFD1D4] bg-white text-[#111214] hover:border-[#18191B]'
+            }`}
           >
             {currentUser?.role === 'admin' ? (
-              <Shield className="h-[17px] w-[17px]" />
+              <Shield className="h-[15px] w-[15px]" />
             ) : (
-              <User className="h-[17px] w-[17px]" />
+              <User className="h-[15px] w-[15px]" />
             )}
-            <span className="hidden md:inline max-w-[100px] truncate">
-              {currentUser ? (currentUser.role === 'admin' ? 'Admin' : currentUser.name.split(' ')[0]) : 'Sign In'}
+            <span className="hidden sm:inline max-w-[100px] truncate">
+              {currentUser
+                ? currentUser.role === 'admin'
+                  ? 'Admin'
+                  : currentUser.name.split(' ')[0]
+                : 'Log in'}
             </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setIsCartOpen(true)}
-            aria-label={`Shopping bag with ${cartCount} items`}
-            className="relative flex h-10 w-10 items-center justify-center text-black transition-colors hover:bg-[#F5F5F5]"
-          >
-            <ShoppingBag className="h-[18px] w-[18px]" />
-            <AnimatePresence>
-              {cartCount > 0 && (
-                <motion.span
-                  key={cartCount}
-                  initial={{ scale: 0.6, opacity: 0 }}
-                  animate={badgePulse ? { scale: [1, 1.28, 1], opacity: 1 } : { scale: 1, opacity: 1 }}
-                  exit={{ scale: 0.5, opacity: 0 }}
-                  transition={{ duration: 0.28, ease: EDITORIAL_EASE }}
-                  className="absolute right-0.5 top-0.5 flex h-[18px] min-w-[18px] items-center justify-center bg-black px-1 text-[10px] font-bold text-white"
-                >
-                  {cartCount}
-                </motion.span>
-              )}
-            </AnimatePresence>
           </button>
         </div>
       </div>
 
-      {/* Mobile navigation drawer */}
+      {/* Mobile menu */}
       <AnimatePresence>
         {mobileMenuOpen && (
           <motion.div
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.24, ease: EDITORIAL_EASE }}
-            className="overflow-hidden border-t border-[#E5E5E5] bg-white lg:hidden"
+            transition={{ duration: 0.22, ease: EDITORIAL_EASE }}
+            className="overflow-hidden border-t border-[#CFD1D4] bg-white lg:hidden"
           >
             <div className="flex flex-col px-4 py-3">
-              {CATEGORIES.map((cat) => {
-                const isActive = activeView === 'shop' && activeCategory === cat.id;
-                return (
-                  <button
-                    key={cat.id}
-                    type="button"
-                    onClick={() => handleCategoryClick(cat.id)}
-                    className={`flex items-center justify-between border-b border-[#F0F0F0] py-3.5 text-left text-xs font-bold uppercase tracking-[0.12em] transition-colors ${isActive ? 'text-black' : 'text-[#525252]'
-                      }`}
-                  >
-                    <span>{cat.label}</span>
-                    {isActive && <span className="h-1.5 w-1.5 bg-black" />}
-                  </button>
-                );
-              })}
+              {navLinks.map((link) => (
+                <button
+                  key={link.id}
+                  type="button"
+                  onClick={() => {
+                    link.action();
+                    setMobileMenuOpen(false);
+                  }}
+                  className={`flex items-center justify-between border-b border-[#ECEDEF] py-3.5 text-left text-xs font-bold uppercase tracking-[0.1em] ${
+                    activeView === link.id ? 'text-[#111214]' : 'text-[#52565C]'
+                  }`}
+                >
+                  <span>{link.label}</span>
+                  {link.badge && (
+                    <span className="rounded-full bg-[#18191B] px-2 py-0.5 text-[10px] text-white">
+                      {link.badge}
+                    </span>
+                  )}
+                </button>
+              ))}
 
               <div className="mt-3 grid grid-cols-2 gap-2 pt-1 pb-2">
                 <button

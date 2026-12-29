@@ -94,10 +94,10 @@ export default function CustomerLoginPage() {
           <div>
             <div className="flex items-center gap-2.5">
               <AdidasLogo inverted className="h-6 w-auto" />
-              <span className="text-sm font-extrabold uppercase tracking-[0.2em]">adidas</span>
+              <span className="text-sm font-extrabold uppercase tracking-[0.22em]">ATHLEX</span>
             </div>
             <p className="mt-10 text-[10px] font-bold uppercase tracking-[0.18em] text-[#A3A3A3]">
-              adiClub Member Portal
+              ATHLEX Club Member Portal
             </p>
             <h1 className="mt-3 text-3xl font-extrabold uppercase leading-tight tracking-[-0.02em]">
               {mode === 'register'
@@ -107,7 +107,7 @@ export default function CustomerLoginPage() {
                 : 'Customer Sign In'}
             </h1>
             <p className="mt-4 text-sm leading-relaxed text-[#D4D4D4]">
-              Manage your personal profile, track orders, spend seamlessly with your adidas Wallet, and earn 50 loyalty points on every purchase above ₹1,000.
+              Manage your personal profile, track orders, spend seamlessly with your ATHLEX Wallet, and earn 50 loyalty points on every purchase above ₹1,000.
             </p>
 
             <ul className="mt-8 space-y-3 border-t border-[#262626] pt-6 text-xs text-[#D4D4D4]">
@@ -115,7 +115,7 @@ export default function CustomerLoginPage() {
                 'Editable profile & default shipping address',
                 'Earn +50 points on orders above ₹1,000',
                 'Redeem points (1 pt = ₹1) on your next order',
-                'Instant checkout using adidas Wallet balance',
+                'Instant checkout using ATHLEX Wallet balance',
                 'New members receive ₹5,000 starter wallet balance',
               ].map((line) => (
                 <li key={line} className="flex items-center gap-2.5">

@@ -6,12 +6,14 @@
   html {
     scroll-behavior: smooth;
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
-    background-color: #ffffff;
-    color: #1a1a1a;
+    background-color: #e6e7e9;
+    color: #111214;
   }
 
   body {
     overflow-x: hidden;
+    background-color: #e6e7e9;
+    color: #111214;
   }
 
   button:focus-visible,
@@ -19,51 +21,53 @@
   input:focus-visible,
   select:focus-visible,
   textarea:focus-visible {
-    outline: 2px solid #000000;
+    outline: 2px solid #18191b;
     outline-offset: 2px;
   }
 }
 
-/* Custom crisp scrollbar */
+/* Clean flat scrollbar matching cool-grey theme */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #f5f5f5;
+  background: #e6e7e9;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #a3a3a3;
+  background: #9ca0a6;
+  border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #525252;
+  background: #52565c;
 }
 
-/* Offset architectural button shadow inspired by adidas retail controls */
+/* ATHLEX flat pill primary button (zero gradients) */
 .btn-primary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  background-color: #000000;
+  background-color: #18191b;
   color: #ffffff;
   font-size: 0.75rem;
   font-weight: 700;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  padding: 0.875rem 1.5rem;
-  border: 1px solid #000000;
+  padding: 0.8rem 1.5rem;
+  border: 1px solid #18191b;
+  border-radius: 9999px;
   transition: background-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
     color 180ms cubic-bezier(0.22, 1, 0.36, 1),
     transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .btn-primary:hover:not(:disabled) {
-  background-color: #262626;
-  border-color: #262626;
+  background-color: #2e3136;
+  border-color: #2e3136;
 }
 
 .btn-primary:active:not(:disabled) {
@@ -71,32 +75,34 @@
 }
 
 .btn-primary:disabled {
-  background-color: #d4d4d4;
-  border-color: #d4d4d4;
-  color: #737373;
+  background-color: #cfd1d4;
+  border-color: #cfd1d4;
+  color: #6b7076;
   cursor: not-allowed;
 }
 
+/* ATHLEX flat pill secondary button */
 .btn-secondary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
   background-color: #ffffff;
-  color: #000000;
+  color: #18191b;
   font-size: 0.75rem;
   font-weight: 700;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  padding: 0.875rem 1.5rem;
-  border: 1px solid #000000;
+  padding: 0.8rem 1.5rem;
+  border: 1px solid #18191b;
+  border-radius: 9999px;
   transition: background-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
     color 180ms cubic-bezier(0.22, 1, 0.36, 1),
     transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .btn-secondary:hover:not(:disabled) {
-  background-color: #000000;
+  background-color: #18191b;
   color: #ffffff;
 }
 
@@ -107,9 +113,10 @@
 .input-field {
   width: 100%;
   background-color: #ffffff;
-  color: #1a1a1a;
-  border: 1px solid #d4d4d4;
-  padding: 0.75rem 0.875rem;
+  color: #111214;
+  border: 1px solid #c9ccd0;
+  border-radius: 12px;
+  padding: 0.75rem 0.95rem;
   font-size: 0.875rem;
   line-height: 1.25rem;
   transition: border-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
@@ -117,12 +124,12 @@
 }
 
 .input-field:hover {
-  border-color: #737373;
+  border-color: #6b7076;
 }
 
 .input-field:focus {
   outline: none;
-  border-color: #000000;
+  border-color: #18191b;
   background-color: #fafafa;
 }
 
@@ -131,16 +138,15 @@
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: #525252;
+  color: #52565c;
 }
 
-/* Guaranteed-visible crisp page entrance animation (never stuck at opacity 0) */
+/* Guaranteed-visible crisp page entrance animation */
 @keyframes pageFadeUp {
   from {
     opacity: 0.25;
     transform: translateY(8px);
   }
-
   to {
     opacity: 1;
     transform: translateY(0);
@@ -152,29 +158,28 @@
 }
 
 /* Flat solid surface appearance themes (zero gradients) */
+.theme-white {
+  background-color: #e6e7e9;
+}
 .theme-slate {
-  background-color: #f3f4f6;
+  background-color: #d8dade;
 }
-
 .theme-stone {
-  background-color: #f5f3ef;
+  background-color: #eae7e1;
 }
-
 .high-contrast-mode {
   filter: contrast(1.08);
 }
 .scale-compact {
   font-size: 14.5px;
 }
-
 .scale-comfortable {
   font-size: 17px;
 }
-
 .corners-subtle button,
 .corners-subtle input,
 .corners-subtle select,
 .corners-subtle textarea,
 .corners-subtle article {
-  border-radius: 4px;
+  border-radius: 6px;
 }

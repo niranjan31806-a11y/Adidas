@@ -28,7 +28,7 @@ function StorefrontShell() {
       ? 'theme-slate'
       : settings?.surfaceTheme === 'stone'
       ? 'theme-stone'
-      : 'bg-white';
+      : 'theme-white';
   const scaleClass =
     settings?.textScale === 'compact'
       ? 'scale-compact'
@@ -43,7 +43,7 @@ function StorefrontShell() {
         return (
           <div key="view-home" className="animate-page-in">
             <HeroSection />
-            <div className="border-t border-[#E5E5E5] bg-white">
+            <div className="border-t border-[#CFD1D4] bg-white">
               <CatalogSection titleOverride="All Products" compactHeader />
             </div>
             <ReviewsSection />
@@ -113,7 +113,7 @@ function StorefrontShell() {
         return (
           <div key="view-home-default" className="animate-page-in">
             <HeroSection />
-            <div className="border-t border-[#E5E5E5] bg-white">
+            <div className="border-t border-[#CFD1D4] bg-white">
               <CatalogSection titleOverride="All Products" compactHeader />
             </div>
             <ReviewsSection />

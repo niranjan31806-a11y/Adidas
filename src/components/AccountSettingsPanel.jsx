@@ -51,8 +51,8 @@ const USER_FAQS = [
     a: 'Every purchase strictly above ₹1,000 automatically awards +50 loyalty points to your account. At checkout, check "Apply Points" to discount 1 point = ₹1 off your next order.',
   },
   {
-    q: 'How does the adidas Wallet work?',
-    a: 'You can add money to your adidas Wallet from your Dashboard using UPI, Bank Transfer, or Card. Select "adidas Wallet" at checkout for one-click payment with zero extra fees.',
+    q: 'How does the ATHLEX Wallet work?',
+    a: 'You can add money to your ATHLEX Wallet from your Dashboard using UPI, Bank Transfer, or Card. Select "ATHLEX Wallet" at checkout for one-click payment with zero extra fees.',
   },
   {
     q: 'Which promo codes are currently active?',
@@ -286,7 +286,7 @@ export default function AccountSettingsPanel({ role = 'user' }) {
                 <div>
                   <label className="label-micro mb-1 block">Role &amp; Access Level</label>
                   <div className="border border-[#D4D4D4] bg-[#F5F5F5] px-3.5 py-2.5 text-sm font-bold text-black">
-                    {isAdmin ? 'Administrator — Global Operations' : `Customer — ${currentUser?.tier || 'adiClub Member'}`}
+                    {isAdmin ? 'Administrator — Global Operations' : `Customer — ${currentUser?.tier || 'ATHLEX Club Member'}`}
                   </div>
                 </div>
               </div>

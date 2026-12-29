@@ -1,17 +1,17 @@
-export default function AdidasLogo({ className = 'h-6 w-auto', inverted = false }) {
-  const fill = inverted ? '#FFFFFF' : '#000000';
+export default function AdidasLogo({ className = 'h-7 w-auto', inverted = false }) {
+  const fill = inverted ? '#FFFFFF' : '#111214';
   return (
     <svg
-      viewBox="0 0 64 40"
+      viewBox="0 0 88 54"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       className={className}
-      aria-label="adidas"
+      aria-label="ATHLEX"
     >
-      {/* Clean geometric three-bar mountain mark */}
-      <polygon points="10,40 20,40 13,26 3,31" fill={fill} />
-      <polygon points="24,40 35,40 23,14 13,19" fill={fill} />
-      <polygon points="39,40 50,40 33,4 23,9" fill={fill} />
+      {/* Sharp angular ATHLEX A-slash emblem matching brand reference */}
+      <polygon points="44,4 14,50 28,50 49,17 44,4" fill={fill} />
+      <polygon points="48,26 59,50 74,50 56,22" fill={fill} />
+      <polygon points="24,33 84,14 40,36" fill={fill} />
     </svg>
   );
 }
