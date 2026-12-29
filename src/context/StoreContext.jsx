@@ -257,7 +257,7 @@ export function StoreProvider({ children }) {
         if (!prodErr && Array.isArray(prodRows) && prodRows.length > 0) {
           setProducts(prodRows.map((row) => mapProductFromDb(row, resolvedCats || categories)));
         }
-        if (!revErr && Array.isArray(revRows) && revRows.length > 0) {
+        if (!revErr && Array.isArray(revRows)) {
           setReviews(
             revRows.map((r) => ({
               id: r.id,
@@ -816,42 +816,60 @@ export function StoreProvider({ children }) {
     });
   }, []);
 
-  const deleteReview = useCallback((reviewId) => {
-    setReviews((prev) => prev.filter((r) => r.id !== reviewId));
+  const deleteReview = useCallback(async (reviewId) => {
     if (isSupabaseConfigured && supabase) {
-      supabase
+      const { data, error } = await supabase
         .from('reviews')
         .delete()
         .eq('id', reviewId)
-        .then(({ error }) => {
-          if (error) console.warn('Supabase review delete skipped:', error.message);
-        });
+        .select('id');
+
+      if (error) {
+        console.error('Supabase review delete failed:', error);
+        notify(`Could not delete review: ${error.message}`, 'neutral');
+        return { ok: false, error: error.message };
+      }
+      if (!Array.isArray(data) || data.length === 0) {
+        notify('Delete blocked by Supabase RLS policy. Verify your admin role in public.profiles.', 'neutral');
+        return { ok: false, error: 'Review was not deleted from database (RLS blocked).' };
+      }
     }
+    setReviews((prev) => prev.filter((r) => r.id !== reviewId));
     logActivity('review', `Removed review ${reviewId}`, currentUser?.name || 'Admin');
-    notify('Review removed', 'neutral');
+    notify('Review permanently deleted', 'success');
+    return { ok: true };
   }, [notify, logActivity, currentUser]);
 
-  const toggleReviewStatus = useCallback((reviewId) => {
-    let nextStatus = 'approved';
-    setReviews((prev) =>
-      prev.map((r) => {
-        if (r.id !== reviewId) return r;
-        nextStatus = r.status === 'approved' ? 'hidden' : 'approved';
-        return { ...r, status: nextStatus };
-      })
-    );
+  const toggleReviewStatus = useCallback(async (reviewId) => {
+    const existing = reviews.find((r) => r.id === reviewId);
+    if (!existing) return { ok: false, error: 'Review not found.' };
+    const nextStatus = existing.status === 'approved' ? 'hidden' : 'approved';
+
     if (isSupabaseConfigured && supabase) {
-      supabase
+      const { data, error } = await supabase
         .from('reviews')
         .update({ status: nextStatus })
         .eq('id', reviewId)
-        .then(({ error }) => {
-          if (error) console.warn('Supabase review status sync skipped:', error.message);
-        });
+        .select('id, status');
+
+      if (error) {
+        console.error('Supabase review status update failed:', error);
+        notify(`Could not update review: ${error.message}`, 'neutral');
+        return { ok: false, error: error.message };
+      }
+      if (!Array.isArray(data) || data.length === 0) {
+        notify('Update blocked by Supabase RLS policy. Verify your admin role in public.profiles.', 'neutral');
+        return { ok: false, error: 'Review status was not updated in database (RLS blocked).' };
+      }
     }
+
+    setReviews((prev) =>
+      prev.map((r) => (r.id === reviewId ? { ...r, status: nextStatus } : r))
+    );
     logActivity('review', `Toggled review visibility (${reviewId} → ${nextStatus})`, currentUser?.name || 'Admin');
-    notify('Review visibility updated', 'success');
-  }, [notify, logActivity, currentUser]);
+    notify(`Review marked as ${nextStatus}`, 'success');
+    return { ok: true };
+  }, [reviews, notify, logActivity, currentUser]);
 
   // Auth (Supabase Auth when configured, with local fallback if unconfigured)
   const fetchProfile = useCallback(async (userId) => {

@@ -88,3 +88,20 @@ create policy "Storefront delete categories"
   on public.categories for delete
   to anon, authenticated
   using (true);
+
+-- Ensure reviews read/insert/update/delete work cleanly for moderation
+drop policy if exists "Public read approved reviews" on public.reviews;
+create policy "Public read approved reviews"
+  on public.reviews for select
+  using (status = 'approved' or public.is_admin() or auth.uid() = user_id);
+
+drop policy if exists "Users create reviews" on public.reviews;
+create policy "Users create reviews"
+  on public.reviews for insert
+  with check (true);
+
+drop policy if exists "Admin manage reviews" on public.reviews;
+create policy "Admin manage reviews"
+  on public.reviews for all
+  using (public.is_admin())
+  with check (public.is_admin());
