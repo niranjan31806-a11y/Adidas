@@ -66,3 +66,42 @@ export async function uploadProductImage(file) {
 
   return { ok: true, url: data.publicUrl, path: filePath };
 }
+
+/**
+ * Upload a customer review photo to the Supabase Storage bucket `adidas_images`
+ * under `reviews/` and fall back to a local data URL if offline/restricted.
+ */
+export async function uploadReviewImage(file) {
+  if (!file || !file.type.startsWith('image/')) {
+    return { ok: false, error: 'Please choose a valid image file.' };
+  }
+  const maxBytes = 4 * 1024 * 1024;
+  if (file.size > maxBytes) {
+    return { ok: false, error: 'Each review photo must be 4 MB or smaller.' };
+  }
+
+  if (supabase) {
+    const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
+    const filePath = `reviews/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${ext}`;
+    const { error: upErr } = await supabase.storage
+      .from(PRODUCT_IMAGE_BUCKET)
+      .upload(filePath, file, {
+        cacheControl: '3600',
+        upsert: false,
+        contentType: file.type,
+      });
+
+    if (!upErr) {
+      const { data } = supabase.storage.from(PRODUCT_IMAGE_BUCKET).getPublicUrl(filePath);
+      if (data?.publicUrl) return { ok: true, url: data.publicUrl };
+    }
+  }
+
+  // Graceful fallback to local data URL so review photos always display immediately
+  return new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve({ ok: true, url: String(reader.result) });
+    reader.onerror = () => resolve({ ok: false, error: 'Could not read image file.' });
+    reader.readAsDataURL(file);
+  });
+}

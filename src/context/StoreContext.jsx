@@ -270,7 +270,8 @@ export function StoreProvider({ children }) {
               date: r.review_date || (r.created_at || '').slice(0, 10),
               verified: Boolean(r.verified),
               helpful: Number(r.helpful || 0),
-              status: r.status || 'approved',
+              photos: Array.isArray(r.photos) ? r.photos : [],
+    status: r.status || 'approved',
             }))
           );
         }
@@ -757,6 +758,7 @@ export function StoreProvider({ children }) {
       date: new Date().toISOString().slice(0, 10),
       verified: Boolean(currentUser),
       helpful: 0,
+      photos: Array.isArray(payload.photos) ? payload.photos : [],
       status: settings?.autoApproveReviews === false ? 'hidden' : 'approved',
     };
     setReviews((prev) => [newReview, ...prev]);

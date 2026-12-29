@@ -49,8 +49,9 @@ export default function HeroSection() {
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.35, ease: EDITORIAL_EASE }}
-                className="inline-flex items-center rounded-full bg-white px-3.5 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-[#111214]"
+                className="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-[#111214]"
               >
+                <span className="h-1.5 w-1.5 rounded-full bg-[#D94A1E]" />
                 ATHLEX Season 2026
               </motion.span>
               <motion.h1
@@ -79,7 +80,7 @@ export default function HeroSection() {
                 <button
                   type="button"
                   onClick={() => navigateTo('shop', { category: 'all' })}
-                  className="group inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-xs font-bold uppercase tracking-[0.1em] text-[#111214] transition-colors hover:bg-[#18191B] hover:text-white"
+                  className="group inline-flex items-center gap-2 rounded-full bg-[#D94A1E] px-6 py-3 text-xs font-bold uppercase tracking-[0.1em] text-white transition-colors hover:bg-[#18191B]"
                 >
                   <span>Shop Collection</span>
                   <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />

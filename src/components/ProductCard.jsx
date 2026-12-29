@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Heart, Star, Check, Plus } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
-import { formatCurrency, getColorImageStyle, getColorOverlayStyle } from '../utils/format';
+import ProductImage from './ProductImage';
+import { formatCurrency } from '../utils/format';
 import { cardItemVariants, EDITORIAL_EASE } from './MotionPrimitives';
 
 export default function ProductCard({ product }) {
@@ -21,8 +22,6 @@ export default function ProductCard({ product }) {
   const { avg, count } = getProductRating(product.id);
   const chosenColor = product.colors[selectedColorIdx]?.name || 'Standard';
   const chosenHex = product.colors[selectedColorIdx]?.hex || '';
-  const colorImageStyle = getColorImageStyle(chosenHex, selectedColorIdx);
-  const colorOverlayStyle = getColorOverlayStyle(chosenHex, selectedColorIdx);
 
   const handleQuickAdd = (e, size) => {
     e.stopPropagation();
@@ -39,7 +38,7 @@ export default function ProductCard({ product }) {
       initial="hidden"
       animate="visible"
       exit="exit"
-      className="group relative flex flex-col overflow-hidden rounded-2xl border border-[#CFD1D4] bg-white transition-colors duration-200 hover:border-[#18191B]"
+      className="group relative flex flex-col overflow-hidden rounded-2xl border border-[#CFD1D4] bg-white transition-all duration-200 hover:-translate-y-0.5 hover:border-[#18191B]"
     >
       {/* Image area */}
       <div
@@ -54,23 +53,17 @@ export default function ProductCard({ product }) {
         }}
         className="relative aspect-square w-full cursor-pointer overflow-hidden bg-[#F2F2F2]"
       >
-        <img
+        <ProductImage
           src={product.image}
           alt={`${product.name} - ${chosenColor}`}
+          colorHex={chosenHex}
+          colorIndex={selectedColorIdx}
           loading="lazy"
-          style={colorImageStyle}
-          className="h-full w-full object-cover transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105"
+          className="h-full w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105"
         />
-        {colorOverlayStyle && (
-          <span
-            aria-hidden="true"
-            style={colorOverlayStyle}
-            className="pointer-events-none absolute inset-0 transition-all duration-300"
-          />
-        )}
         {selectedColorIdx > 0 && (
-          <span className="pointer-events-none absolute bottom-3 left-3 inline-flex items-center gap-1.5 border border-[#D4D4D4] bg-white px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.06em] text-black">
-            <span className="h-2.5 w-2.5 border border-black" style={{ backgroundColor: chosenHex }} />
+          <span className="pointer-events-none absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full border border-[#CFD1D4] bg-white px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.06em] text-[#111214]">
+            <span className="h-2.5 w-2.5 rounded-full border border-[#18191B]" style={{ backgroundColor: chosenHex }} />
             {chosenColor}
           </span>
         )}
@@ -79,24 +72,24 @@ export default function ProductCard({ product }) {
         <div className="pointer-events-none absolute left-3 top-3 flex flex-col gap-1.5">
           {product.badge && (
             <span
-              className={`px-2 py-1 text-[10px] font-bold uppercase tracking-[0.1em] ${
+              className={`rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.08em] ${
                 product.badge === 'Sale'
-                  ? 'bg-[#991B1B] text-white'
+                  ? 'bg-[#D94A1E] text-white'
                   : product.badge === 'New'
-                  ? 'bg-black text-white'
-                  : 'bg-white text-black border border-[#D4D4D4]'
+                  ? 'bg-[#18191B] text-white'
+                  : 'bg-white text-[#111214] border border-[#CFD1D4]'
               }`}
             >
               {product.badge}
             </span>
           )}
           {product.stock === 0 && (
-            <span className="bg-[#1A1A1A] px-2 py-1 text-[10px] font-bold uppercase tracking-[0.1em] text-white">
+            <span className="rounded-full bg-[#18191B] px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.08em] text-white">
               Sold Out
             </span>
           )}
           {product.stock > 0 && product.stock <= 8 && (
-            <span className="bg-[#FFFBEB] border border-[#D97706] px-2 py-1 text-[10px] font-bold uppercase tracking-[0.08em] text-[#92400E]">
+            <span className="rounded-full border border-[#D97706] bg-[#FFFBEB] px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.08em] text-[#92400E]">
               Low Stock
             </span>
           )}
@@ -113,10 +106,10 @@ export default function ProductCard({ product }) {
             toggleWishlist(product.id, product.name);
           }}
           aria-label={isSaved ? `Remove ${product.name} from wishlist` : `Save ${product.name} to wishlist`}
-          className={`absolute right-3 top-3 flex h-9 w-9 items-center justify-center border transition-colors ${
+          className={`absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full border transition-colors ${
             isSaved
-              ? 'border-black bg-black text-white'
-              : 'border-[#E5E5E5] bg-white text-black hover:border-black'
+              ? 'border-[#18191B] bg-[#18191B] text-white'
+              : 'border-[#CFD1D4] bg-white text-[#111214] hover:border-[#18191B]'
           }`}
         >
           <Heart className={`h-4 w-4 ${isSaved ? 'fill-current' : ''}`} />

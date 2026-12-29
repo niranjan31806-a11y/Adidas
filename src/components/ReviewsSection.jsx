@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Star, ThumbsUp, CheckCircle2, MessageSquarePlus, X } from 'lucide-react';
+import { Star, ThumbsUp, CheckCircle2, MessageSquarePlus, X, Camera } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
+import { uploadReviewImage } from '../lib/supabaseClient';
 import { EDITORIAL_EASE } from './MotionPrimitives';
 
 export function StarRow({ rating, size = 'sm' }) {
@@ -12,7 +13,7 @@ export function StarRow({ rating, size = 'sm' }) {
         <Star
           key={n}
           className={`${cls} ${
-            n <= Math.round(rating) ? 'fill-black text-black' : 'text-[#D4D4D4]'
+            n <= Math.round(rating) ? 'fill-[#18191B] text-[#18191B]' : 'text-[#CFD1D4]'
           }`}
         />
       ))}
@@ -43,6 +44,9 @@ export default function ReviewsSection({ productId = null, compact = false }) {
   const [title, setTitle] = useState('');
   const [comment, setComment] = useState('');
   const [sizePurchased, setSizePurchased] = useState('');
+  const [photos, setPhotos] = useState([]);
+  const [uploadingPhotos, setUploadingPhotos] = useState(false);
+  const [lightboxUrl, setLightboxUrl] = useState('');
   const [formError, setFormError] = useState('');
 
   const scopedReviews = useMemo(() => {
@@ -79,6 +83,30 @@ export default function ReviewsSection({ productId = null, compact = false }) {
     return [...filtered].sort((a, b) => b.helpful - a.helpful);
   }, [scopedReviews, starFilter, sortBy]);
 
+  const handlePhotoSelect = async (e) => {
+    const files = Array.from(e.target.files || []);
+    e.target.value = '';
+    if (!files.length) return;
+    const remaining = Math.max(0, 3 - photos.length);
+    if (remaining === 0) {
+      setFormError('You can attach up to 3 photos per review.');
+      return;
+    }
+    setFormError('');
+    setUploadingPhotos(true);
+    const nextUrls = [];
+    for (const file of files.slice(0, remaining)) {
+      const res = await uploadReviewImage(file);
+      if (!res.ok) {
+        setFormError(res.error);
+      } else {
+        nextUrls.push(res.url);
+      }
+    }
+    setUploadingPhotos(false);
+    if (nextUrls.length) setPhotos((prev) => [...prev, ...nextUrls].slice(0, 3));
+  };
+
   const handleSubmit = (e) => {
     e.preventDefault();
     const chosenPid = productId || targetProductId;
@@ -96,11 +124,13 @@ export default function ReviewsSection({ productId = null, compact = false }) {
       title,
       comment,
       sizePurchased: sizePurchased || 'Standard',
+      photos,
     });
 
     setTitle('');
     setComment('');
     setSizePurchased('');
+    setPhotos([]);
     setRating(5);
     setFormError('');
     setFormOpen(false);
@@ -108,14 +138,14 @@ export default function ReviewsSection({ productId = null, compact = false }) {
 
   const wrapperClass = compact
     ? 'w-full'
-    : 'mx-auto max-w-[1440px] border-t border-[#E5E5E5] px-4 py-14 sm:px-6 lg:px-10';
+    : 'mx-auto max-w-[1440px] border-t border-[#CFD1D4] px-4 py-14 sm:px-6 lg:px-10';
 
   return (
     <section className={wrapperClass}>
       <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
           <p className="label-micro">Verified Customer Feedback</p>
-          <h2 className={compact ? 'mt-1 text-xl font-extrabold uppercase tracking-tight text-black' : 'mt-1 text-2xl font-extrabold uppercase tracking-[-0.02em] text-black sm:text-3xl'}>
+          <h2 className={compact ? 'mt-1 text-xl font-extrabold uppercase tracking-tight text-[#111214]' : 'mt-1 text-2xl font-extrabold uppercase tracking-[-0.02em] text-[#111214] sm:text-3xl'}>
             {productId ? 'Customer Reviews' : 'Community Reviews'}
           </h2>
         </div>
@@ -151,8 +181,8 @@ export default function ReviewsSection({ productId = null, compact = false }) {
             onSubmit={handleSubmit}
             className="mb-8 overflow-hidden"
           >
-            <div className="border border-black bg-[#F5F5F5] p-5 sm:p-6">
-              <p className="text-xs font-extrabold uppercase tracking-[0.12em] text-black">
+            <div className="rounded-2xl border border-[#18191B] bg-white p-5 sm:p-6">
+              <p className="text-xs font-extrabold uppercase tracking-[0.12em] text-[#111214]">
                 Share Your Product Review
               </p>
 
@@ -222,13 +252,13 @@ export default function ReviewsSection({ productId = null, compact = false }) {
                         <Star
                           className={`h-6 w-6 transition-colors ${
                             n <= (hoverRating || rating)
-                              ? 'fill-black text-black'
-                              : 'text-[#A3A3A3]'
+                              ? 'fill-[#18191B] text-[#18191B]'
+                              : 'text-[#A3A6AB]'
                           }`}
                         />
                       </motion.button>
                     ))}
-                    <span className="ml-2 text-xs font-bold text-black">
+                    <span className="ml-2 text-xs font-bold text-[#111214]">
                       {rating} / 5
                     </span>
                   </div>
@@ -261,6 +291,50 @@ export default function ReviewsSection({ productId = null, compact = false }) {
                     className="input-field resize-none"
                   />
                 </div>
+
+                {/* Add Photos to Review */}
+                <div className="sm:col-span-2 rounded-xl border border-[#CFD1D4] bg-[#F4F5F6] p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <p className="label-micro">Add Photos (Optional)</p>
+                      <p className="mt-0.5 text-[11px] text-[#52565C]">
+                        Upload up to 3 photos showing fit, color, or texture (max 4 MB each).
+                      </p>
+                    </div>
+                    {photos.length < 3 && (
+                      <label className="btn-secondary cursor-pointer py-2 px-4 text-[10px]">
+                        <Camera className="h-3.5 w-3.5" />
+                        <span>{uploadingPhotos ? 'Uploading...' : `Add Photos (${photos.length}/3)`}</span>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          multiple
+                          disabled={uploadingPhotos}
+                          onChange={handlePhotoSelect}
+                          className="hidden"
+                        />
+                      </label>
+                    )}
+                  </div>
+
+                  {photos.length > 0 && (
+                    <div className="mt-3 flex flex-wrap gap-2.5">
+                      {photos.map((url, idx) => (
+                        <div key={`${url}-${idx}`} className="relative h-20 w-20 overflow-hidden rounded-xl border border-[#CFD1D4] bg-white">
+                          <img src={url} alt={`Review attachment ${idx + 1}`} className="h-full w-full object-cover" />
+                          <button
+                            type="button"
+                            onClick={() => setPhotos((prev) => prev.filter((_, i) => i !== idx))}
+                            aria-label="Remove photo"
+                            className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-[#18191B] text-white"
+                          >
+                            <X className="h-3 w-3" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
               </div>
 
               {formError && (
@@ -275,7 +349,7 @@ export default function ReviewsSection({ productId = null, compact = false }) {
                 >
                   Cancel
                 </button>
-                <button type="submit" className="btn-primary py-2.5">
+                <button type="submit" disabled={uploadingPhotos} className="btn-primary py-2.5">
                   Publish Review
                 </button>
               </div>
@@ -287,14 +361,14 @@ export default function ReviewsSection({ productId = null, compact = false }) {
       {/* Summary + List layout */}
       <div className={`grid grid-cols-1 gap-8 ${compact ? '' : 'lg:grid-cols-12'}`}>
         {/* Breakdown Panel */}
-        <div className={`${compact ? '' : 'lg:col-span-4'} border border-[#E5E5E5] bg-[#F5F5F5] p-6 self-start`}>
+        <div className={`${compact ? '' : 'lg:col-span-4'} self-start rounded-2xl border border-[#CFD1D4] bg-white p-6`}>
           <div className="flex items-end gap-3">
-            <span className="text-5xl font-extrabold leading-none tracking-tight text-black">
+            <span className="text-5xl font-extrabold leading-none tracking-tight text-[#111214]">
               {distribution.avg}
             </span>
             <div className="pb-1">
               <StarRow rating={Number(distribution.avg)} size="md" />
-              <p className="mt-1 text-xs font-medium text-[#525252]">
+              <p className="mt-1 text-xs font-medium text-[#52565C]">
                 Based on {distribution.total} {distribution.total === 1 ? 'review' : 'reviews'}
               </p>
             </div>
@@ -314,16 +388,16 @@ export default function ReviewsSection({ productId = null, compact = false }) {
                     starFilter && !active ? 'opacity-45 hover:opacity-80' : ''
                   }`}
                 >
-                  <span className="w-10 shrink-0 font-bold text-black">{star} Star</span>
-                  <div className="h-2 flex-1 bg-[#E5E5E5]">
+                  <span className="w-10 shrink-0 font-bold text-[#111214]">{star} Star</span>
+                  <div className="h-2 flex-1 overflow-hidden rounded-full bg-[#E6E7E9]">
                     <motion.div
                       initial={{ width: 0 }}
                       animate={{ width: `${pct}%` }}
                       transition={{ duration: 0.45, ease: EDITORIAL_EASE }}
-                      className="h-full bg-black"
+                      className="h-full rounded-full bg-[#18191B]"
                     />
                   </div>
-                  <span className="w-8 shrink-0 text-right font-semibold text-[#525252]">
+                  <span className="w-8 shrink-0 text-right font-semibold text-[#52565C]">
                     {count}
                   </span>
                 </button>
@@ -335,7 +409,7 @@ export default function ReviewsSection({ productId = null, compact = false }) {
             <button
               type="button"
               onClick={() => setStarFilter(0)}
-              className="mt-4 w-full border border-black bg-white py-2 text-[10px] font-bold uppercase tracking-[0.1em] text-black hover:bg-black hover:text-white transition-colors"
+              className="btn-secondary mt-4 w-full py-2 text-[10px]"
             >
               Show All Star Ratings
             </button>
@@ -345,14 +419,14 @@ export default function ReviewsSection({ productId = null, compact = false }) {
         {/* Review cards */}
         <div className={compact ? '' : 'lg:col-span-8'}>
           <div className="mb-4 flex items-center justify-between">
-            <p className="text-xs font-semibold uppercase tracking-[0.1em] text-[#525252]">
+            <p className="text-xs font-semibold uppercase tracking-[0.1em] text-[#52565C]">
               Showing {displayedReviews.length} {displayedReviews.length === 1 ? 'review' : 'reviews'}
             </p>
             <select
               aria-label="Sort reviews"
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value)}
-              className="border border-[#D4D4D4] bg-white px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.08em] text-black focus:border-black focus:outline-none"
+              className="rounded-full border border-[#CFD1D4] bg-white px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.08em] text-[#111214] focus:border-[#18191B] focus:outline-none"
             >
               <option value="helpful">Most Helpful</option>
               <option value="newest">Most Recent</option>
@@ -361,11 +435,11 @@ export default function ReviewsSection({ productId = null, compact = false }) {
           </div>
 
           {displayedReviews.length === 0 ? (
-            <div className="border border-[#E5E5E5] bg-white p-8 text-center">
-              <p className="text-xs font-bold uppercase tracking-[0.1em] text-black">
+            <div className="rounded-2xl border border-[#CFD1D4] bg-white p-8 text-center">
+              <p className="text-xs font-bold uppercase tracking-[0.1em] text-[#111214]">
                 No reviews for this filter yet
               </p>
-              <p className="mt-1 text-xs text-[#525252]">Be the first to share honest feedback.</p>
+              <p className="mt-1 text-xs text-[#52565C]">Be the first to share honest feedback.</p>
             </div>
           ) : (
             <div className="space-y-3">
@@ -373,6 +447,7 @@ export default function ReviewsSection({ productId = null, compact = false }) {
                 {displayedReviews.map((rev) => {
                   const prod = products.find((p) => p.id === rev.productId);
                   const voted = helpfulVotes.includes(rev.id);
+                  const revPhotos = Array.isArray(rev.photos) ? rev.photos : [];
                   return (
                     <motion.article
                       key={rev.id}
@@ -381,25 +456,42 @@ export default function ReviewsSection({ productId = null, compact = false }) {
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: -8 }}
                       transition={{ duration: 0.25, ease: EDITORIAL_EASE }}
-                      className="border border-[#E5E5E5] bg-white p-5 transition-colors hover:border-[#A3A3A3]"
+                      className="rounded-2xl border border-[#CFD1D4] bg-white p-5 transition-colors hover:border-[#18191B]"
                     >
                       <div className="flex flex-wrap items-start justify-between gap-2">
                         <div>
                           <StarRow rating={rev.rating} />
-                          <h3 className="mt-1.5 text-sm font-bold text-black">{rev.title}</h3>
+                          <h3 className="mt-1.5 text-sm font-bold text-[#111214]">{rev.title}</h3>
                         </div>
-                        <span className="text-[11px] font-medium text-[#767677]">{rev.date}</span>
+                        <span className="text-[11px] font-medium text-[#6B7076]">{rev.date}</span>
                       </div>
 
-                      <p className="mt-2.5 text-sm leading-relaxed text-[#333333]">
+                      <p className="mt-2.5 text-sm leading-relaxed text-[#2B2D30]">
                         {rev.comment}
                       </p>
 
-                      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#F0F0F0] pt-3">
-                        <div className="flex flex-wrap items-center gap-3 text-[11px] text-[#525252]">
-                          <span className="font-bold text-black">{rev.author}</span>
+                      {/* Attached Review Photos */}
+                      {revPhotos.length > 0 && (
+                        <div className="mt-3.5 flex flex-wrap gap-2">
+                          {revPhotos.map((url, idx) => (
+                            <button
+                              key={`${rev.id}-p-${idx}`}
+                              type="button"
+                              onClick={() => setLightboxUrl(url)}
+                              className="h-20 w-20 overflow-hidden rounded-xl border border-[#CFD1D4] bg-[#F2F2F2] transition-transform hover:scale-105"
+                              aria-label="Enlarge review photo"
+                            >
+                              <img src={url} alt={`Customer photo ${idx + 1}`} className="h-full w-full object-cover" />
+                            </button>
+                          ))}
+                        </div>
+                      )}
+
+                      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#ECEDEF] pt-3">
+                        <div className="flex flex-wrap items-center gap-3 text-[11px] text-[#52565C]">
+                          <span className="font-bold text-[#111214]">{rev.author}</span>
                           {rev.verified && (
-                            <span className="inline-flex items-center gap-1 text-[#166534] font-semibold">
+                            <span className="inline-flex items-center gap-1 font-semibold text-[#166534]">
                               <CheckCircle2 className="h-3.5 w-3.5" /> Verified Buyer
                             </span>
                           )}
@@ -408,7 +500,7 @@ export default function ReviewsSection({ productId = null, compact = false }) {
                             <button
                               type="button"
                               onClick={() => setSelectedProductId(prod.id)}
-                              className="border-b border-[#767677] text-black hover:border-black"
+                              className="border-b border-[#6B7076] text-[#111214] hover:border-[#18191B]"
                             >
                               {prod.name}
                             </button>
@@ -419,10 +511,10 @@ export default function ReviewsSection({ productId = null, compact = false }) {
                           type="button"
                           whileTap={{ scale: 0.92 }}
                           onClick={() => toggleHelpful(rev.id)}
-                          className={`inline-flex items-center gap-1.5 border px-2.5 py-1 text-[11px] font-semibold transition-colors ${
+                          className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-semibold transition-colors ${
                             voted
-                              ? 'border-black bg-black text-white'
-                              : 'border-[#D4D4D4] bg-white text-[#525252] hover:border-black hover:text-black'
+                              ? 'border-[#18191B] bg-[#18191B] text-white'
+                              : 'border-[#CFD1D4] bg-white text-[#52565C] hover:border-[#18191B] hover:text-[#111214]'
                           }`}
                         >
                           <ThumbsUp className="h-3 w-3" />
@@ -437,6 +529,31 @@ export default function ReviewsSection({ productId = null, compact = false }) {
           )}
         </div>
       </div>
+
+      {/* Fullscreen Photo Lightbox */}
+      {lightboxUrl && (
+        <div
+          className="fixed inset-0 z-[140] flex items-center justify-center bg-black/80 p-4"
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setLightboxUrl('')}
+        >
+          <button
+            type="button"
+            onClick={() => setLightboxUrl('')}
+            aria-label="Close photo preview"
+            className="absolute right-5 top-5 flex h-10 w-10 items-center justify-center rounded-full bg-white text-[#111214]"
+          >
+            <X className="h-5 w-5" />
+          </button>
+          <img
+            src={lightboxUrl}
+            alt="Review photo enlarged"
+            onClick={(e) => e.stopPropagation()}
+            className="max-h-[85vh] max-w-[90vw] rounded-2xl border border-white object-contain"
+          />
+        </div>
+      )}
     </section>
   );
 }

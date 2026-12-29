@@ -13,7 +13,8 @@ import {
 import { useStore } from '../context/StoreContext';
 import ReviewsSection, { StarRow } from './ReviewsSection';
 import ProductCard from './ProductCard';
-import { formatCurrency, getColorImageStyle, getColorOverlayStyle, POINTS_REWARD, POINTS_THRESHOLD } from '../utils/format';
+import ProductImage from './ProductImage';
+import { formatCurrency, POINTS_REWARD, POINTS_THRESHOLD } from '../utils/format';
 import { EDITORIAL_EASE, pageTransition } from './MotionPrimitives';
 
 export default function ProductDetailPage() {
@@ -82,8 +83,6 @@ export default function ProductDetailPage() {
   const ratingInfo = getProductRating(product.id);
   const chosenColor = colors[selectedColorIdx]?.name || colors[0]?.name || 'Standard';
   const chosenHex = colors[selectedColorIdx]?.hex || colors[0]?.hex || '';
-  const colorImageStyle = getColorImageStyle(chosenHex, selectedColorIdx);
-  const colorOverlayStyle = getColorOverlayStyle(chosenHex, selectedColorIdx);
   const earnsPoints = product.price > POINTS_THRESHOLD;
 
   const handleAddToBag = () => {
@@ -144,26 +143,17 @@ export default function ProductDetailPage() {
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
         {/* Studio Image Column */}
         <div className="lg:col-span-7">
-          <div className="relative overflow-hidden border border-[#E5E5E5] bg-[#F2F2F2]">
-            <motion.img
-              key={`${product.id}-${selectedColorIdx}`}
-              initial={{ opacity: 0.85, scale: 1.02 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.3, ease: EDITORIAL_EASE }}
+          <div className="relative overflow-hidden rounded-2xl border border-[#CFD1D4] bg-[#F2F2F2]">
+            <ProductImage
               src={product.image}
               alt={`${product.name} - ${chosenColor}`}
-              style={colorImageStyle}
-              className="aspect-square w-full object-cover transition-all duration-300"
+              colorHex={chosenHex}
+              colorIndex={selectedColorIdx}
+              loading="eager"
+              className="aspect-square w-full object-cover"
             />
-            {colorOverlayStyle && (
-              <span
-                aria-hidden="true"
-                style={colorOverlayStyle}
-                className="pointer-events-none absolute inset-0 transition-all duration-300"
-              />
-            )}
-            <span className="pointer-events-none absolute bottom-4 right-4 inline-flex items-center gap-2 border border-black bg-white px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.1em] text-black">
-              <span className="h-3 w-3 border border-black" style={{ backgroundColor: chosenHex }} />
+            <span className="pointer-events-none absolute bottom-4 right-4 inline-flex items-center gap-2 rounded-full border border-[#18191B] bg-white px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-[0.1em] text-[#111214]">
+              <span className="h-3 w-3 rounded-full border border-[#18191B]" style={{ backgroundColor: chosenHex }} />
               {chosenColor}
             </span>
             <div className="absolute left-4 top-4 flex flex-col gap-2">
